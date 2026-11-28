@@ -77,5 +77,21 @@ npm run dev
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
 
+## 工具器械批量交接
+
+传习所开班前可凭「工具成组收领回执」一次性交接整组工具，领域逻辑在
+`backend/app/services/tooling_handover.py`，路由前缀 `/api/tooling-handovers`：
+
+| 接口 | 说明 |
+| --- | --- |
+| `POST /receipts` | 提交收领回执，逐件验收、签收、预留或拒收；按领用请求号幂等，重复传回已签收器材保持同一交接号 |
+| `POST /loss-return` | 损耗件归库，凭交接号或器材 ID，只调整该件质量状态与占用情况 |
+| `GET /receipts` | 回执清单，可按 `request_no` 过滤，供清点入场与归库 |
+| `GET /pieces/{tooling_id}/trail` | 单件器材交接签字追踪 |
+
+规则要点：同一实物在上一组未实归前不能算作第二组已收领；未确认的占用申请只登记
+预留、不生成交接号，确认收领优先并自动释放未确认预留；每件已签收器材都有独立
+交接号与交接签字。前端在「工具器械」模块下提供 `ToolingHandoverPanel.vue` 操作面板。
+
 领域：应用开发
 子方向：web前端

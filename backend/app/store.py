@@ -8,15 +8,24 @@ from typing import Any
 
 from app.seed import SEED_ROWS
 
+# 内部业务表：工具成组收领回执，不计入 18 个业务模块的运营总览
+INTERNAL_TABLES = {"tooling_handover"}
+
 
 class Store:
     def __init__(self) -> None:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 工具成组收领回执与逐件交接签字记录
+        self._tables["tooling_handover"] = []
+        # 单件器材补上质量状态与占用情况，供批量交接判断能否收领
+        for row in self._tables.get("tooling", []):
+            row.setdefault("质量状态", "合格")
+            row.setdefault("占用情况", "待领用")
 
     def module_names(self) -> list[str]:
-        return sorted(self._tables)
+        return sorted(name for name in self._tables if name not in INTERNAL_TABLES)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])

@@ -89,6 +89,9 @@
       </form>
     </div>
 
+    <!-- 工具器械模块专属：批量器材交接（工具成组收领回执） -->
+    <ToolingHandoverPanel v-if="meta.key === 'tooling'" />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -132,6 +135,7 @@ import {
 } from '@/api/backend-service'
 import { fetchJson } from '@/api/client'
 import type { EntryRow } from '@/data/types'
+import ToolingHandoverPanel from '@/views/ToolingHandoverPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
